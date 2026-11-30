@@ -46,6 +46,7 @@ jobs:
           # - ubuntu:resolute-20260421@sha256:f3d28607ddd78734bb7f71f117f3c6706c666b8b76cbff7c9ff6e5718d46ff64
         sst-spack-version:
           - '16.0.0'
+          - '16.1.0'
           - develop
         python-version:
           - '3.9'
@@ -107,8 +108,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false
-          repository: spack/spack-packages
-          ref: develop
+          repository: berquist/spack-packages
+          ref: sst-16.1.0
           path: spack-packages
       - name: Set Spack package repo
         run: |
