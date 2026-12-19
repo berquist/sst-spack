@@ -8,7 +8,8 @@ the packaging of SST (core, elements, macro) via Spack.
 import platform
 import shlex
 import subprocess as sp
-from typing import List, Optional, Sequence
+from collections.abc import Sequence
+from typing import Optional
 
 # TODO consider building MPI independently of all other variants
 _SAFE_VARIANTS_CORE = ["hdf5", "pdes_mpi", "preview", "profile", "trackevents", "trackperf", "zlib"]
@@ -41,7 +42,7 @@ _UNSAFE_VARIANTS_ELEMENTS = [
 # _SAFE_VARIANTS_MACRO = []
 
 
-def make_all_variants(flags: Sequence[str], enable: bool) -> List[str]:
+def make_all_variants(flags: Sequence[str], enable: bool) -> list[str]:
     enable_or_disable = "+" if enable else "~"
     return [f"{enable_or_disable}{flag}" for flag in flags]
 
@@ -50,7 +51,7 @@ def combine_flags(flags: Sequence[str]) -> str:
     return " ".join(flag for flag in flags if flag)
 
 
-def make_all_core_variants(version: str) -> List[str]:
+def make_all_core_variants(version: str) -> list[str]:
     if version >= "14.0.0":
         variants = _SAFE_VARIANTS_CORE + ["curses"]
     else:
@@ -61,7 +62,7 @@ def make_all_core_variants(version: str) -> List[str]:
     ]
 
 
-def make_all_elements_variants(version: str) -> List[str]:
+def make_all_elements_variants(version: str) -> list[str]:
     unsafe_variants = make_all_variants(_UNSAFE_VARIANTS_ELEMENTS, False)
     created_variant_lines = [
         make_all_variants(_SAFE_VARIANTS_ELEMENTS, True) + unsafe_variants,
@@ -89,12 +90,12 @@ def add_specs(
     *,
     sst_version: str,
     python_version: str,
-    compiler_spec: Optional[str],
+    compiler_spec: Optional[str],  # ruff: ignore[FA100]
     add_elements: bool = True,
     add_macro: bool = True,
-) -> List[str]:
+) -> list[str]:
     """Form the list of specs to install in the env."""
-    specs: List[str] = list()
+    specs: list[str] = []
     constraints = ""
     if compiler_spec is None:
         compiler_spec = ""
@@ -127,7 +128,7 @@ def add_specs(
             )
             for variant_line in make_all_elements_variants(sst_version)
         )
-    if add_macro:
+    if add_macro:  # ruff: ignore[SIM102]
         # TODO this is because the binutils dependency isn't compiling
         # properly on Tahoe + apple-clang@21; not sure yet which is the
         # controlling variable
@@ -169,4 +170,4 @@ if __name__ == "__main__":
     else:
         for spec in specs:
             spec_tokens = shlex.split(spec)
-            sp.run(["spack", "add"] + spec_tokens)
+            _ = sp.run(["spack", "add"] + spec_tokens, check=True)
