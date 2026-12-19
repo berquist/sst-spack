@@ -90,8 +90,29 @@ jobs:
         env:
           USE_SUDO: false
         shell: bash
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af  # v1.2
+      - name: Install ORAS
+        uses: oras-project/setup-oras@005458ad77f1c8facd38a094e4af2e69e5607ff4  # v2.0.2
+      - name: Configure ccache
+        run: |
+          bash .github/workflows/ccache-ghcr.sh setup
+        env:
+          # Spack already puts ccache in its compiler wrappers
+          # (config:ccache:true).
+          CCACHE_GHCR_SYMLINKS: false
+          CCACHE_GHCR_MAXSIZE: 5G
+      - name: Set ccache key
+        run: |
+          echo "CCACHE_KEY=${MATRIX_IMAGE%%@*}-sst${MATRIX_SST_SPACK_VERSION}-py${MATRIX_PYTHON_VERSION}" >> "${GITHUB_ENV}"
+        env:
+          # The digest would make the tag too long.
+          MATRIX_IMAGE: "${{ matrix.image }}"
+          MATRIX_SST_SPACK_VERSION: "${{ matrix.sst-spack-version }}"
+          MATRIX_PYTHON_VERSION: "${{ matrix.python-version }}"
+      - name: Restore ccache
+        run: |
+          bash .github/workflows/ccache-ghcr.sh restore "${CCACHE_KEY}"
+        env:
+          GITHUB_TOKEN: "${{ github.token }}"
       - name: Clone Spack
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
@@ -124,6 +145,9 @@ jobs:
       - name: Configure Spack to use ccache
         run: |
           spack config add config:ccache:true
+          # Build under CCACHE_BASEDIR, so that ccache hashes relative paths
+          # and the spec hash in the stage directory name does not matter.
+          spack config add "config:build_stage:${GITHUB_WORKSPACE}/spack-stage"
       - name: Print Spack configuration
         run: |
           spack config blame config
@@ -139,3 +163,15 @@ jobs:
           MATRIX_PYTHON_VERSION: "${{ matrix.python-version }}"
           SPACK_OCI_USERNAME: "${{ github.actor }}"
           SPACK_OCI_PASSWORD: "${{ secrets.PACKAGE_REPO_TOKEN }}"
+      - name: Show ccache statistics
+        if: ${{ !cancelled() }}
+        run: |
+          ccache --show-stats || true
+      # Only main saves: other refs would replace the main cache with objects
+      # that main does not use.
+      - name: Save ccache
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        run: |
+          bash .github/workflows/ccache-ghcr.sh save "${CCACHE_KEY}"
+        env:
+          GITHUB_TOKEN: "${{ github.token }}"
