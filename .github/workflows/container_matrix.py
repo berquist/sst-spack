@@ -23,8 +23,7 @@ IMAGES = [
     # "archlinux:base-devel-20260503.0.523481@sha256:fdff15f24df062598faebf380430955a9bd2109736e179ebb354f1208f725774",
     "rockylinux/rockylinux:8.10.20240528@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6",
     "rockylinux/rockylinux:9.7.20251123@sha256:53f4c6dcb34e1403bd93207351f0af9a593610faeb7165cb8a037346765199b0",
-    # TODO: pin to a dated tag and digest, like the others.
-    "rockylinux/rockylinux:10",
+    "rockylinux/rockylinux:10.3.20261112.0@sha256:d24beedc58f79b9e0e9289fedaa4fcbcbe692b1438883a86f177fd7c51053ca8",
     "ubuntu:jammy-20260509@sha256:4f838adc7181d9039ac795a7d0aba05a9bd9ecd480d294483169c5def983b64d",
     "ubuntu:noble-20260410@sha256:c4a8d5503dfb2a3eb8ab5f807da5bc69a85730fb49b5cfca2330194ebcc41c7b",
     # Can't use default GCC 15 with Pin
