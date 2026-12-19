@@ -61,7 +61,7 @@ jobs:
     needs: matrix
     runs-on: ubuntu-26.04
     container:
-      image: ${{ matrix.image }}
+      image: ${{ matrix.image }}  # zizmor: ignore[unpinned-images]
       volumes:
         - /usr/lib:/host/usr/lib
         - /usr/local:/host/usr/local

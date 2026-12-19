@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import sys
 
 IMAGES = [
     # Can't use default GCC 16 with Pin
@@ -63,6 +64,9 @@ def main() -> None:
         help="which matrix to print",
     )
     args = parser.parse_args()
+    unpinned = [image for image in IMAGES if "@sha256:" not in image]
+    if unpinned:
+        sys.exit(f"images without a digest: {', '.join(unpinned)}")
     matrix = full_matrix() if args.mode == "full" else pairwise_matrix()
     print(f"include={json.dumps(matrix, separators=(',', ':'))}")
 
