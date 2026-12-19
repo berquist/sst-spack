@@ -13,9 +13,21 @@ if command -v brew; then
     # brew upgrade
     python -m pip install pyyaml
 elif command -v dnf > /dev/null 2>&1; then
+    # shellcheck source=/dev/null
+    el_major="$(. /etc/os-release && echo "${VERSION_ID%%.*}")"
     dnf upgrade -y
+    # ccache comes from EPEL, which needs PowerTools/CRB for its
+    # dependencies.
+    dnf install -y 'dnf-command(config-manager)'
+    if [[ "${el_major}" -eq 8 ]]; then
+        dnf config-manager -y --set-enabled powertools
+    else
+        dnf config-manager -y --set-enabled crb
+    fi
+    dnf install -y epel-release
     dnf install -y \
         bzip2 \
+        ccache \
         findutils \
         gcc-c++ \
         gcc-gfortran \
@@ -30,6 +42,7 @@ elif command -v apt-get > /dev/null 2>&1; then
     apt-get update -y --no-install-recommends
     apt-get install -y --no-install-recommends \
         bzip2 \
+        ccache \
         g++ \
         gcc \
         gfortran \
@@ -42,6 +55,7 @@ elif command -v apt-get > /dev/null 2>&1; then
 elif command -v pacman > /dev/null 2>&1; then
     pacman -Syu --noconfirm
     pacman -S --noconfirm \
+        ccache \
         findutils \
         gcc-fortran \
         git \
