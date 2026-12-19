@@ -21,7 +21,7 @@
       "description": "Rocky Linux: stay on each major release",
       "matchManagers": ["custom.regex"],
       "matchDepNames": ["rockylinux/rockylinux"],
-      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?$"
     },
     {
       "matchManagers": ["custom.regex"],

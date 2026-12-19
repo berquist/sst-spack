@@ -62,6 +62,10 @@ jobs:
     runs-on: ubuntu-26.04
     container:
       image: ${{ matrix.image }}  # zizmor: ignore[unpinned-images]
+      # Some images (rockylinux:9 and :10) do not set PATH, so an entry in
+      # GITHUB_PATH would become the whole PATH.
+      env:
+        PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       volumes:
         - /usr/lib:/host/usr/lib
         - /usr/local:/host/usr/local
