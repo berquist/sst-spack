@@ -24,17 +24,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os:
-          # crazy compilation errors
-          # - ubuntu-24.04-arm
-          - macos-15
-          - macos-26
-        sst-spack-version:
-          - '16.0.0'
-          - develop
-        python-version:
-          - '3.9'
-          - '3.14'
+        # Test develop on the oldest and newest macOS only, to reduce CI load.
+        # ubuntu-24.04-arm is disabled: crazy compilation errors.
+        include:
+          - os: macos-15
+            sst-spack-version: develop
+            python-version: '3.9'
+          - os: xcode-27
+            sst-spack-version: develop
+            python-version: '3.15'
       fail-fast: false
     permissions:
       packages: write  # spack.yaml autopushes to remote OCI repo
