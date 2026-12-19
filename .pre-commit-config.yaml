@@ -48,9 +48,9 @@ repos:
     rev: v3.22.0
     hooks:
       - id: pyupgrade
-        args: [--py37-plus]
+        args: [--py39-plus]
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.22
+    rev: v0.17.8
     hooks:
       - id: ruff-check
         args: [--fix]
