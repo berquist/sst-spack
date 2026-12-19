@@ -2,5 +2,44 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>berquist/.github:renovate-config"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Container images in the CI matrix script",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/container_matrix\\.py$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>[a-z0-9][a-z0-9./_-]*):(?<currentValue>[A-Za-z0-9][A-Za-z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Rocky Linux: stay on each major release",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["rockylinux/rockylinux"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["rockylinux/rockylinux"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Ubuntu: stay on each codename, take newer dated tags",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["ubuntu"],
+      "versioning": "regex:^(?<compatibility>[a-z]+)-(?<major>\\d+)$"
+    },
+    {
+      "description": "Arch Linux: take newer dated base-devel tags",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["archlinux"],
+      "versioning": "regex:^(?<compatibility>base-devel)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    }
   ]
 }

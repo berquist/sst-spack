@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Print the job matrix for build-inside-spack-on-containers.yml.
+
+The output is one line, ``include=<JSON>``, for ``$GITHUB_OUTPUT``.
+
+The full matrix is the cross product of all images, SST versions and Python
+versions.  The pairwise matrix has each (image, SST version) pair once, and
+alternates the Python version so that each (image, Python version) pair and
+each (SST version, Python version) pair also occurs at least once.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+
+IMAGES = [
+    # Can't use default GCC 16 with Pin
+    # https://github.com/berquist/sst-spack/issues/24
+    #
+    # "archlinux:base-devel-20260503.0.523481@sha256:fdff15f24df062598faebf380430955a9bd2109736e179ebb354f1208f725774",
+    "rockylinux/rockylinux:8.10.20240528@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6",
+    "rockylinux/rockylinux:9.7.20251123@sha256:53f4c6dcb34e1403bd93207351f0af9a593610faeb7165cb8a037346765199b0",
+    # TODO: pin to a dated tag and digest, like the others.
+    "rockylinux/rockylinux:10",
+    "ubuntu:jammy-20260509@sha256:4f838adc7181d9039ac795a7d0aba05a9bd9ecd480d294483169c5def983b64d",
+    "ubuntu:noble-20260410@sha256:c4a8d5503dfb2a3eb8ab5f807da5bc69a85730fb49b5cfca2330194ebcc41c7b",
+    # Can't use default GCC 15 with Pin
+    # https://github.com/berquist/sst-spack/issues/24
+    #
+    # "ubuntu:resolute-20260421@sha256:f3d28607ddd78734bb7f71f117f3c6706c666b8b76cbff7c9ff6e5718d46ff64",
+]
+SST_SPACK_VERSIONS = ["16.0.0", "develop"]
+PYTHON_VERSIONS = ["3.9", "3.14"]
+
+
+def full_matrix() -> list[dict[str, str]]:
+    return [
+        {"image": image, "sst-spack-version": sst, "python-version": python}
+        for image, sst, python in itertools.product(IMAGES, SST_SPACK_VERSIONS, PYTHON_VERSIONS)
+    ]
+
+
+def pairwise_matrix() -> list[dict[str, str]]:
+    return [
+        {
+            "image": image,
+            "sst-spack-version": sst,
+            "python-version": PYTHON_VERSIONS[(i + j) % len(PYTHON_VERSIONS)],
+        }
+        for i, image in enumerate(IMAGES)
+        for j, sst in enumerate(SST_SPACK_VERSIONS)
+    ]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Print the job matrix for the container builds.")
+    parser.add_argument(
+        "--mode",
+        choices=["full", "pairwise"],
+        required=True,
+        help="which matrix to print",
+    )
+    args = parser.parse_args()
+    matrix = full_matrix() if args.mode == "full" else pairwise_matrix()
+    print(f"include={json.dumps(matrix, separators=(',', ':'))}")
+
+
+if __name__ == "__main__":
+    main()

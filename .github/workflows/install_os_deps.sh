@@ -25,6 +25,13 @@ elif command -v dnf > /dev/null 2>&1; then
         dnf config-manager -y --set-enabled crb
     fi
     dnf install -y epel-release
+    # EL 8 and 9 have Python 3.12 as an extra stream.  In EL 10, Python
+    # 3.12 is the default python3.
+    if [[ "${el_major}" -ge 10 ]]; then
+        python_pkg=python3
+    else
+        python_pkg=python3.12
+    fi
     dnf install -y \
         bzip2 \
         ccache \
@@ -33,9 +40,9 @@ elif command -v dnf > /dev/null 2>&1; then
         gcc-gfortran \
         git \
         patch \
-        python3.12 \
-        python3.12-pip \
-        python3.12-pyyaml \
+        "${python_pkg}" \
+        "${python_pkg}-pip" \
+        "${python_pkg}-pyyaml" \
         unzip \
         xz
 elif command -v apt-get > /dev/null 2>&1; then
