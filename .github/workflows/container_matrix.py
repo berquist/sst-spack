@@ -29,7 +29,7 @@ IMAGES = [
     # Can't use default GCC 15 with Pin
     # https://github.com/berquist/sst-spack/issues/24
     #
-    # "ubuntu:resolute-20260421@sha256:f3d28607ddd78734bb7f71f117f3c6706c666b8b76cbff7c9ff6e5718d46ff64",
+    # "ubuntu:resolute-20260912@sha256:da6fc2be547864451aa253836dd926da33623312df4a9a243e35dc877c378a78",
 ]
 SST_SPACK_VERSIONS = ["16.0.0", "develop"]
 PYTHON_VERSIONS = ["3.9", "3.14"]
