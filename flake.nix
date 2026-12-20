@@ -24,7 +24,9 @@
         python = pkgs.python3.withPackages (ps: [ ps.pyyaml ]);
       in
       {
-        devShells.default = pkgs.mkShell {
+        # Spack must take its compiler from ~/.spack/packages.yaml,
+        # not from this shell.
+        devShells.default = pkgs.mkShellNoCC {
           # Same tools as .github/workflows/install_os_deps.sh, plus what
           # Spack expects to find on a normal distribution.
           packages = [
@@ -34,12 +36,11 @@
             pkgs.bashInteractive
           ]
           ++ (with pkgs; [
+            binutils-unwrapped
             bzip2
             ccache
             curl
             file
-            gcc
-            gfortran
             git
             gnumake
             gnupg
