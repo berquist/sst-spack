@@ -1,5 +1,6 @@
 .envrc
 .spack-env/
+/.direnv/
 spack.dot
 spack.lock
 spack.png
