@@ -25,7 +25,7 @@ IMAGES = [
     "rockylinux/rockylinux:9.9.20261112.0@sha256:bb5755f96bec05ff26165e779ec843d7167544be9e50770508f307019a6d05c4",
     "rockylinux/rockylinux:10.3.20261112.0@sha256:d24beedc58f79b9e0e9289fedaa4fcbcbe692b1438883a86f177fd7c51053ca8",
     "ubuntu:jammy-20261110@sha256:9abcaffc92a5279fff3a6a41635c0800ea33e528425fb389658806476e7defde",
-    "ubuntu:noble-20260905@sha256:a053cbffda9d424679c103c5b4f452297efc3774a1e491c110289f726fbb5d34",
+    "ubuntu:noble-20261214@sha256:3522709d0341bc4a004aafa891fec36add8f47028abeef3c69bce60d028d969a",
     # Can't use default GCC 15 with Pin
     # https://github.com/berquist/sst-spack/issues/24
     #
