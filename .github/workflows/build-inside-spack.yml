@@ -4,16 +4,36 @@ name: Build SST within Spack
 # yamllint disable-line rule:truthy
 on:
   pull_request:
+    paths-ignore: &paths-ignore
+      - '**.md'
+      - .editorconfig
+      - .git-blame-ignore-revs
+      - .gitignore
+      - .pre-commit-config.yaml
+      - .yamlfmt.yml
+      - .yamllint.yml
+      - LICENSE
+      - bootstrap/**
+      - pyproject.toml
+      - renovate.json
+      - .github/workflows/build-inside-spack-on-containers.yml
+      - .github/workflows/ccache-prune.yml
+      - .github/workflows/container_matrix.py
+      - .github/workflows/pre-commit.yml
   push:
+    branches:
+      - main
+    paths-ignore: *paths-ignore
   schedule:
-    # 0215 daily
-    - cron: '15 2 * * *'
+    # 0215 every Sunday
+    - cron: '15 2 * * 0'
   workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: build-inside-spack-${{github.ref}}-${{github.event.pull_request.number || github.run_number}}
-  cancel-in-progress: true
+  group: build-inside-spack-${{ github.ref }}
+  # Let each run on main finish, so that it saves its ccache.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions: {}
 

@@ -4,52 +4,76 @@ name: Build SST within Spack inside containers
 # yamllint disable-line rule:truthy
 on:
   pull_request:
+    paths-ignore: &paths-ignore
+      - '**.md'
+      - .editorconfig
+      - .git-blame-ignore-revs
+      - .gitignore
+      - .pre-commit-config.yaml
+      - .yamlfmt.yml
+      - .yamllint.yml
+      - LICENSE
+      - bootstrap/**
+      - pyproject.toml
+      - renovate.json
+      - .github/workflows/build-inside-spack.yml
+      - .github/workflows/ccache-prune.yml
+      - .github/workflows/pre-commit.yml
   push:
+    branches:
+      - main
+    paths-ignore: *paths-ignore
   schedule:
-    # 0215 daily
-    - cron: '15 2 * * *'
+    # 0215 every Sunday
+    - cron: '15 2 * * 0'
   workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: build-inside-spack-on-containers-${{github.ref}}-${{github.event.pull_request.number || github.run_number}}
-  cancel-in-progress: true
+  group: build-inside-spack-on-containers-${{ github.ref }}
+  # Let each run on main finish, so that it saves its ccache.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions: {}
 
 jobs:
+  matrix:
+    name: Choose container matrix
+    runs-on: ubuntu-26.04
+    outputs:
+      include: ${{ steps.matrix.outputs.include }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      # Scheduled and manual runs build every combination.  Pull requests and
+      # pushes build a pairwise subset.
+      - name: Write matrix
+        id: matrix
+        run: |
+          python3 .github/workflows/container_matrix.py --mode "${MODE}" >> "${GITHUB_OUTPUT}"
+        env:
+          MODE: >-
+            ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'pairwise' }}
   install-spack-inside-container:
     name: >-
       image:${{ matrix.image }} / sst:${{ matrix.sst-spack-version }} / python:${{ matrix.python-version }}
+    needs: matrix
     runs-on: ubuntu-26.04
     container:
-      image: ${{ matrix.image }}
+      image: ${{ matrix.image }}  # zizmor: ignore[unpinned-images]
+      # Some images (rockylinux:9 and :10) do not set PATH, so an entry in
+      # GITHUB_PATH would become the whole PATH.
+      env:
+        PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       volumes:
         - /usr/lib:/host/usr/lib
         - /usr/local:/host/usr/local
         - /usr/share:/host/usr/share
     strategy:
+      # The images and versions are in container_matrix.py.
       matrix:
-        image:
-          # Can't use default GCC 16 with Pin
-          # https://github.com/berquist/sst-spack/issues/24
-          #
-          # - archlinux:base-devel-20260503.0.523481@sha256:fdff15f24df062598faebf380430955a9bd2109736e179ebb354f1208f725774
-          - rockylinux/rockylinux:8.10.20240528@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6
-          # container issues?
-          # - rockylinux/rockylinux:9.7.20251123@sha256:53f4c6dcb34e1403bd93207351f0af9a593610faeb7165cb8a037346765199b0
-          - ubuntu:jammy-20260509@sha256:4f838adc7181d9039ac795a7d0aba05a9bd9ecd480d294483169c5def983b64d
-          - ubuntu:noble-20260410@sha256:c4a8d5503dfb2a3eb8ab5f807da5bc69a85730fb49b5cfca2330194ebcc41c7b
-          # Can't use default GCC 15 with Pin
-          # https://github.com/berquist/sst-spack/issues/24
-          #
-          # - ubuntu:resolute-20260421@sha256:f3d28607ddd78734bb7f71f117f3c6706c666b8b76cbff7c9ff6e5718d46ff64
-        sst-spack-version:
-          - '16.0.0'
-          - develop
-        python-version:
-          - '3.9'
-          - '3.14'
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
       fail-fast: false
     permissions:
       packages: write  # spack.yaml autopushes to remote OCI repo
