@@ -1,5 +1,6 @@
 .envrc
 .spack-env/
+.spack-solve-cache/
 /.direnv/
 spack.dot
 spack.lock

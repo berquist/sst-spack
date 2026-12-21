@@ -53,6 +53,9 @@
             which
             xz
             zstd
+	    # pre-commit
+            prek
+            uv
           ]);
 
           # Spack adds its own flags through its compiler wrappers.  The Nix

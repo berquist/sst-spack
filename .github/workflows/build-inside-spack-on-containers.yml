@@ -179,6 +179,13 @@ jobs:
       - name: Repository ownership
         run: |
           git config --global --add safe.directory /__w/sst-spack/sst-spack
+      - name: Restore Spack solve cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .spack-solve-cache
+          key: spack-solve-${{ env.CCACHE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            spack-solve-${{ env.CCACHE_KEY }}-
       - name: Concretize and install environment
         run: |
           ./run.sh "${MATRIX_SST_SPACK_VERSION}" "${MATRIX_PYTHON_VERSION}"
@@ -187,6 +194,15 @@ jobs:
           MATRIX_PYTHON_VERSION: "${{ matrix.python-version }}"
           SPACK_OCI_USERNAME: "${{ github.actor }}"
           SPACK_OCI_PASSWORD: "${{ secrets.PACKAGE_REPO_TOKEN }}"
+          SOLVE_CACHE_PRUNE: true
+      # Unlike the ccache on GHCR, the Actions cache is scoped to the branch,
+      # so every ref can save without replacing the cache of main.
+      - name: Save Spack solve cache
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .spack-solve-cache
+          key: spack-solve-${{ env.CCACHE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Show ccache statistics
         if: ${{ !cancelled() }}
         run: |
