@@ -2,6 +2,7 @@
 .spack-env/
 .spack-solve-cache/
 /.direnv/
+__pycache__/
 spack.dot
 spack.lock
 spack.png
