@@ -137,7 +137,7 @@ jobs:
         with:
           persist-credentials: false
           repository: berquist/spack-packages
-          ref: 09-sst-macro-llvm
+          ref: 11-sst-macro-skeletonizer-llvm
           path: spack-packages
       - name: Set Spack package repo
         run: |
