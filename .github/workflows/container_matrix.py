@@ -31,7 +31,7 @@ IMAGES = [
     #
     # "ubuntu:resolute-20261123@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
 ]
-SST_SPACK_VERSIONS = ["16.0.0", "develop"]
+SST_SPACK_VERSIONS = ["16.0.0", "16.1.0", "develop"]
 PYTHON_VERSIONS = ["3.9", "3.14"]
 
 
