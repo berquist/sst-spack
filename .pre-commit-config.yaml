@@ -55,10 +55,7 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: "v2.5.0"
+  - repo: https://github.com/astral-sh/ty-pre-commit
+    rev: v1.5.0
     hooks:
-      - id: mypy
-        args: []
-        additional_dependencies:
-          - types-PyYAML
+      - id: ty

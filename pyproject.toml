@@ -1,8 +1,25 @@
+[project]
+name = "sst-spack"
+version = "0.1.0"
+description = "Spack environments for SST development"
+requires-python = ">=3.9"
+
 [tool.mypy]
 strict = true
 python_version = "3.9"
 # mypy_path = "$SPACK_ROOT/lib/spack"
 
+[tool.ty.analysis]
+# Spack is not installed as a package: spack python puts its lib/spack on
+# sys.path, and that directory is in a different place locally and in CI.
+allowed-unresolved-imports = ["spack", "spack.**"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py39"
+
+[dependency-groups]
+dev = [
+    "pyyaml>=6.0.3",
+    "types-pyyaml>=6.0.12.20250915",
+]
